@@ -1,6 +1,13 @@
-# Daniel Kim — Academic Homepage (v5)
+# Daniel Kim — Academic Homepage
 
 A responsive static homepage for [danny4159.github.io](https://danny4159.github.io).
+
+## Education and CV
+
+- The Education section lists the integrated M.S./Ph.D. program at Yonsei University (September 2022–present) and the B.S. in Industrial & Information Systems Engineering at Soongsil University (March 2014–February 2020).
+- The introduction and sidebar link to the current CV at `assets/cv/Daniel_Kim_CV.pdf`.
+- Replace that PDF at the same path when updating the CV, so existing download links continue to point to the latest version.
+- The complete CV includes ICMRI abstracts in addition to the papers and ISMRM abstracts shown on the homepage. The webpage heading remains **Conference Abstracts**.
 
 ## Publications
 
@@ -10,6 +17,7 @@ A responsive static homepage for [danny4159.github.io](https://danny4159.github.
 - Every full paper has its own research figure. Four abstracts have figures; the three ISMRM 2025 entries retain text and Abstract links because their public pages do not expose figures.
 - Click a figure to enlarge it, then use “Open full resolution” for the original. Escape or the close button dismisses the image viewer.
 - The AAAI entry uses the author-supplied MIGS figure and remains **Accepted**, without a paper URL.
+- The two starred WACV authors contributed equally, as indicated in the official paper and CV.
 
 ## Update and publish
 
