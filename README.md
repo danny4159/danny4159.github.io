@@ -2,12 +2,22 @@
 
 A responsive static homepage for [danny4159.github.io](https://danny4159.github.io).
 
-## Education and CV
+## About, education, and CV
 
+- The page follows **About me → Education → Publications → Contact**, with consistent section boundaries. Research interests are incorporated into the About prose.
 - The Education section lists the integrated M.S./Ph.D. program at Yonsei University (September 2022–present) and the B.S. in Industrial & Information Systems Engineering at Soongsil University (March 2014–February 2020).
-- The introduction and sidebar link to the current CV at `assets/cv/Daniel_Kim_CV.pdf`.
-- Replace that PDF at the same path when updating the CV, so existing download links continue to point to the latest version.
-- The complete CV includes ICMRI abstracts in addition to the papers and ISMRM abstracts shown on the homepage. The webpage heading remains **Conference Abstracts**.
+- The About section and sidebar link to the current [CV PDF](assets/cv/Daniel_Kim_CV.pdf).
+- The editable [Word source](assets/cv/Daniel_Kim_CV.docx) is stored beside the PDF and versioned in this repository.
+- The CV combines all six full papers under **Journal & Conference Papers**, in the same order as the homepage. **Conference Abstracts** contains seven ISMRM and seven ICMRI contributions. The homepage lists the seven ISMRM contributions under the same heading.
+
+### Updating the CV
+
+1. Edit [the Word source](assets/cv/Daniel_Kim_CV.docx), preserving the portrait and the document's existing styles.
+2. Export it to PDF and replace [the published PDF](assets/cv/Daniel_Kim_CV.pdf).
+3. Commit both files together. Keep these filenames stable so existing links continue to work.
+4. If education or publication details changed, update `index.html` in the same commit.
+
+The PDF is an exported copy; editing the Word file does not regenerate it automatically.
 
 ## Publications
 
