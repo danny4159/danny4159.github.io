@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MIGS: Moving-Image-Guided Synthesis for Robust Multi-Sequence MRI Alignment under Acquisition Mismatch and Image Corruptions | AAAI 2027</title>
+  <meta name="description" content="MIGS synthesizes MRI slices with the anatomy of the fixed scan and the contrast of the moving scan. Explore synchronized axial, coronal and sagittal comparisons on IXI.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="MIGS · Moving-Image-Guided Synthesis | AAAI 2027">
+  <meta property="og:description" content="Robust multi-sequence MRI alignment under acquisition mismatch and image corruptions. Explore the method and interactive IXI results.">
+  <meta property="og:image" content="https://danny4159.github.io/migs-aaai2027/figures/ixi-comparison.webp">
+  <link rel="canonical" href="https://danny4159.github.io/migs-aaai2027/">
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="preload" href="fonts/inter-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="page.js" defer></script>
+  <script src="viewer.js" defer></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h6"/></symbol>
+    <symbol id="quote" viewBox="0 0 24 24"><path d="M4 6h6v6q0 5-6 6l-1-2q4-1 4-4H4zM15 6h6v6q0 5-6 6l-1-2q4-1 4-4h-3z"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5m-14-10.5h7M10.5 7v7"/></symbol>
+  </svg>
+  <a class="skip" href="#motivation">Skip to research</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="MIGS home"><img src="mark.svg" alt="" width="33" height="33">MIGS</a>
+      <nav id="sections" aria-label="Page sections">
+        <a href="#motivation">Motivation</a>
+        <a href="#contributions">Contributions</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+      </nav>
+      <button class="btn cite-btn" data-open="citation" aria-haspopup="dialog"><svg class="icon"><use href="#quote"/></svg>Cite</button>
+      <button class="menu-btn" aria-controls="sections" aria-expanded="false" aria-label="Open navigation">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap hero-body">
+        <div class="byline">
+          <h1 id="title"><span class="name">MIGS:</span> Moving-Image-Guided Synthesis for Robust Multi-Sequence MRI Alignment under Acquisition Mismatch and Image Corruptions</h1>
+          <p class="venue"><strong>AAAI 2027</strong><span>Main Track</span></p>
+          <p class="authors">
+            <a href="https://danny4159.github.io/">Daniel Kim<sup>1</sup></a>
+            <a href="https://yoonseokchoi-ai.github.io/">Yoonseok Choi<sup>1</sup></a>
+            <a href="https://kimchi.yonsei.ac.kr/">Dong-Hyun Kim<sup>1,*</sup></a>
+            <a href="https://nva-kist.github.io/Members.dc.html">Kanghyun Ryu<sup>2,3,*</sup></a>
+          </p>
+          <p class="affiliations">
+            <span title="Department of Electrical and Electronic Engineering"><sup>1</sup>Yonsei University</span>
+            <span title="Intelligence and Interaction Research Center"><sup>2</sup>Korea Institute of Science and Technology</span>
+            <span title="AI-Robotics, KIST School"><sup>3</sup>University of Science and Technology</span>
+          </p>
+          <p class="corresponding">* Corresponding authors</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#viewer">Explore MRI slices<svg class="icon"><use href="#arrow"/></svg></a>
+            <button class="btn" data-open="abstract" aria-haspopup="dialog"><svg class="icon"><use href="#doc"/></svg>Abstract</button>
+          </div>
+        </div>
+        <div class="scan-art" aria-hidden="true">
+          <div class="slices">
+            <div class="guide"></div>
+            <i class="sheet back"></i>
+            <i class="sheet third"></i>
+            <i class="sheet second"></i>
+            <i class="sheet front"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="motivation" aria-labelledby="motivation-title">
+      <p class="kicker">Motivation</p>
+      <div class="heading">
+        <h2 id="motivation-title">Challenges in multi-sequence MRI registration</h2>
+        <button class="icon-btn" data-figure="motivation-image" aria-label="Enlarge motivation figure" aria-haspopup="dialog"><svg class="icon"><use href="#expand"/></svg></button>
+      </div>
+      <div class="challenges">
+        <figure>
+          <h3>Resolution mismatch</h3>
+          <a class="crop mismatch" data-figure="motivation-image" href="figures/motivation.webp" aria-haspopup="dialog" aria-label="Enlarge the complete motivation figure">
+            <img id="motivation-image" src="figures/motivation.webp" width="2048" height="564" alt="Differences in slice thickness leave the lateral ventricle misaligned, and motion artifacts remain visible in the registered T2 scan.">
+          </a>
+          <figcaption>With 1 mm and 3 mm slice thicknesses, the ventricle boundaries can remain misaligned after deformable registration.</figcaption>
+        </figure>
+        <figure>
+          <h3>Image corruption</h3>
+          <a class="crop motion" data-figure="motivation-image" href="figures/motivation.webp" aria-label="Enlarge the complete motivation figure" aria-haspopup="dialog">
+            <img src="figures/motivation.webp" width="2048" height="564" alt="Motion artifacts in the moving T2 scan persist after ConvexAdam registration.">
+          </a>
+          <figcaption>When motion corrupts the moving scan, the artifacts can persist in the registered image.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="contribution-band" id="contributions" aria-labelledby="contribution-title">
+      <div class="wrap section">
+        <h2 class="kicker" id="contribution-title">Contributions</h2>
+        <div class="contribution-list">
+          <article>
+            <svg class="diagram" viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="3" width="22" height="22" rx="4"/><rect x="11" y="11" width="22" height="22" rx="4"/><path fill="currentColor" opacity=".15" d="M11 11h14v14H11z"/></svg>
+            <h3>Alignment through synthesis</h3>
+            <p>After rigid registration, MIGS synthesizes the moving contrast in the fixed anatomy. This corrects residual misalignment without estimating a dense deformation field.</p>
+          </article>
+          <article>
+            <svg class="diagram" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 3 16 8-16 8-16-8z" fill="currentColor" fill-opacity=".12"/><path d="m2 18 16 8 16-8M2 25l16 8 16-8"/><path d="m13 11 5-2.5 5 2.5-5 2.5z" fill="currentColor"/></svg>
+            <h3>Slice-Window Attention</h3>
+            <p>For each location in the fixed slice, attention jointly searches local in-plane windows across adjacent moving slices and combines the most relevant contrast.</p>
+          </article>
+          <article>
+            <svg class="diagram" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 12V6a3 3 0 0 1 3-3h6m12 0h6a3 3 0 0 1 3 3v6M3 24v6a3 3 0 0 0 3 3h6m12 0h6a3 3 0 0 0 3-3v-6"/><circle cx="18" cy="18" r="10" fill="currentColor" fill-opacity=".1"/><path d="m13 18 3 3 7-7"/></svg>
+            <h3>Self-supervised learning</h3>
+            <p>We train without pixel-aligned targets and evaluate MIGS on simulated and real acquisition mismatches, unseen artifacts, and downstream supervised synthesis.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="method" aria-labelledby="method-title">
+      <p class="kicker">Method</p>
+      <div class="heading">
+        <h2 id="method-title">Moving-image-guided synthesis</h2>
+        <button class="icon-btn" data-figure="architecture" aria-haspopup="dialog" aria-label="Enlarge architecture figure"><svg class="icon"><use href="#expand"/></svg></button>
+      </div>
+      <figure class="wide-figure">
+        <a href="figures/architecture.webp" data-figure="architecture" aria-haspopup="dialog">
+          <img loading="lazy" id="architecture" width="2047" height="1062" src="figures/architecture.webp" alt="(a) Rigid registration followed by synthesis from a fixed slice and three moving slices. (b) Slice-Window Attention and the MIG Conv block.">
+        </a>
+        <figcaption><strong>Architecture.</strong> The fixed slice anchors the anatomy. Slice-Window Attention gathers contrast from three neighboring moving slices into a Contrast Guidance Map. MIG Conv uses this map to modulate features at each scale.</figcaption>
+      </figure>
+      <div class="heading training">
+        <h2>Self-supervised training</h2>
+        <button class="icon-btn" data-figure="training" aria-haspopup="dialog" aria-label="Enlarge training objective figure"><svg class="icon"><use href="#expand"/></svg></button>
+      </div>
+      <figure class="wide-figure">
+        <a href="figures/training.webp" data-figure="training" aria-haspopup="dialog">
+          <img loading="lazy" id="training" width="2047" height="374" src="figures/training.webp" alt="PatchNCE matches fixed and output features at corresponding locations. Contextual loss averages comparisons with the three moving slices.">
+        </a>
+        <figcaption><strong>Training objective.</strong> PatchNCE preserves the spatial structure of the fixed slice, while contextual loss preserves texture from the moving slices. An additional adversarial loss encourages realistic contrast in the output.</figcaption>
+      </figure>
+    </section>
+
+    <section id="results" aria-labelledby="results-title">
+      <div class="wrap section">
+        <p class="kicker">IXI dataset</p>
+        <div class="heading results-heading">
+          <h2 id="results-title">Results</h2>
+          <div class="tablist" role="tablist" aria-label="IXI experiment">
+            <button role="tab" id="resolution-tab" aria-selected="true" aria-controls="resolution">Resolution mismatch</button>
+            <button role="tab" id="corruption-tab" aria-selected="false" aria-controls="corruption" tabindex="-1">Image corruption</button>
+          </div>
+        </div>
+        <div id="resolution" role="tabpanel" aria-labelledby="resolution-tab">
+          <p class="intro">We simulated misalignment and increased the moving T2 slice thickness from 1 to 3 mm. The ground truth is the original T2 scan rigidly aligned to the fixed T1.</p>
+          <figure class="result-figure">
+            <a href="figures/ixi-comparison.webp" data-figure="comparison" aria-haspopup="dialog">
+              <img id="comparison" loading="lazy" width="2048" height="1042" src="figures/ixi-comparison.webp" alt="IXI axial and sagittal comparison of T1, moving T2, linear registration, ConvexAdam, SynDiff, MIGS and reference T2.">
+              <span class="on-image"><svg class="icon"><use href="#expand"/></svg></span>
+            </a>
+            <figcaption><strong>Ventricle alignment.</strong> Green contours trace the fixed T1, and red contours trace each T2 image. The numbers show Dice scores for the highlighted axial slice. Sagittal views reveal continuity across slices.</figcaption>
+          </figure>
+          <div id="viewer" aria-labelledby="viewer-title" role="region">
+            <div class="heading viewer-heading">
+              <h3 id="viewer-title">Interactive slice viewer</h3>
+              <button class="reset" disabled><svg class="icon"><use href="#reset"/></svg>Reset slices</button>
+            </div>
+            <p class="intro">Move a slider to compare the same slice across all five images. Select an image to enlarge it.</p>
+            <div class="viewer-panel">
+              <div class="viewer-header">
+                <p>IXI554 <span>256 × 256 × 80</span></p>
+                <div class="load-state"><span role="status">Loading slices…</span><button class="retry" hidden>Retry</button></div>
+              </div>
+              <noscript>
+                <img src="ixi/preview.webp" loading="lazy" width="1280" height="416" alt="Preview of the five images at axial slice 56, coronal slice 131 and sagittal slice 128.">
+              </noscript>
+              <fieldset class="planes" aria-label="Synchronized MRI slices" disabled></fieldset>
+            </div>
+          </div>
+        </div>
+        <div id="corruption" role="tabpanel" aria-labelledby="corruption-tab" hidden>
+          <p class="intro">We tested MIGS on thicker slices, motion, Gibbs ringing, and ghosting. Only the moving T2 image was degraded at test time.</p>
+          <figure class="result-figure">
+            <a href="figures/ixi-corruption.webp" data-figure="artifacts" aria-haspopup="dialog">
+              <img id="artifacts" loading="lazy" width="2400" height="1028" src="figures/ixi-corruption.webp" alt="Figure 4. The moving T2, ConvexAdam and MIGS under partial-volume effects, motion, Gibbs ringing and ghosting, with T1 and reference T2 at left.">
+              <span class="on-image"><svg class="icon"><use href="#expand"/></svg></span>
+            </a>
+            <figcaption><strong>Robustness to unseen corruptions.</strong> Each group compares the moving image, ConvexAdam, and MIGS (Proposed). The paired values show SSIM (higher is better) and LPIPS (lower is better) against the reference T2.</figcaption>
+          </figure>
+        </div>
+        <p class="attribution">Adapted from the <a href="https://brain-development.org/ixi-dataset/">IXI Dataset</a> (EPSRC GR/S21533/02). IXI images and derived views are available under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <a class="brand" href="#top"><img src="mark.svg" width="26" height="26" alt="">MIGS</a>
+      <span>AAAI 2027</span>
+      <a href="#top" class="back-top">Back to top<svg class="icon"><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
+
+  <dialog id="abstract" class="text-modal" aria-labelledby="abstract-title">
+    <div class="dialog-head"><h2 id="abstract-title">Abstract</h2><button class="icon-btn" data-close aria-label="Close abstract"><svg class="icon"><use href="#close"/></svg></button></div>
+    <p>Multi-sequence MRI offers complementary tissue contrasts, but images acquired with different pulse sequences often remain misaligned because of differences in acquisition protocols, patient motion, and imaging artifacts. Through-plane resolution mismatch between isotropic 3D and anisotropic 2D multi-slice acquisitions, together with moving-image degradation, destabilizes dense correspondence estimation and limits conventional deformable registration.</p>
+    <p>We propose MIGS, a Moving-Image-Guided Synthesis framework that corrects residual misalignment through image synthesis rather than dense deformable registration. After initial rigid registration, MIGS uses the fixed image as an anatomical reference and applies Slice-Window Attention (SWA) to aggregate relevant contrast from a 2.5D moving-image stack. The resulting coarse Contrast Guidance Map (CGM) spatially modulates the multi-scale features of the synthesis network. Self-supervised training combines a structural consistency loss with a contextual appearance-preservation loss and requires no pixel-aligned targets.</p>
+    <p>On controlled and real-world benchmarks, MIGS surpasses state-of-the-art registration methods, including Anatomix and ConvexAdam, across multiple alignment metrics while better preserving moving-image sharpness, generalizes to unseen degradations, and provides aligned training targets that improve downstream supervised synthesis.</p>
+  </dialog>
+  <dialog id="citation" class="text-modal" aria-labelledby="citation-title">
+    <div class="dialog-head"><h2 id="citation-title">Cite MIGS</h2><button class="icon-btn" data-close aria-label="Close citation"><svg class="icon"><use href="#close"/></svg></button></div>
+    <pre id="bibtex">@inproceedings{kim2027migs,
+  title     = {{MIGS}: Moving-Image-Guided Synthesis for Robust Multi-Sequence {MRI} Alignment under Acquisition Mismatch and Image Corruptions},
+  author    = {Kim, Daniel and Choi, Yoonseok and Kim, Dong-Hyun and Ryu, Kanghyun},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</pre>
+    <button class="btn primary" id="copy-bib"><svg class="icon"><use href="#copy"/></svg><span aria-live="polite">Copy BibTeX</span></button>
+  </dialog>
+  <dialog id="lightbox" aria-labelledby="lightbox-title">
+    <div class="dialog-head">
+      <h2 id="lightbox-title">Figure</h2>
+      <button class="btn" id="magnify"><svg class="icon"><use href="#zoom"/></svg><span>Zoom in</span></button>
+      <button class="icon-btn" data-close aria-label="Close figure"><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div class="image-window"><img alt=""></div>
+  </dialog>
+  <dialog id="slice-modal" aria-labelledby="detail-title">
+    <div class="dialog-head">
+      <h2 id="detail-title">MRI slice</h2>
+      <button class="icon-btn" data-close aria-label="Close slice viewer"><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div class="detail-options"><label>View<select id="plane-choice"></select></label><label>Image<select id="scan-choice"></select></label></div>
+    <div class="detail-image"><canvas width="256" height="256"></canvas></div>
+    <div class="detail-controls"></div>
+  </dialog>
+  <template id="slice-control">
+    <div class="slice-control">
+      <label></label>
+      <button class="previous"><svg class="icon"><use href="#chevron"/></svg></button>
+      <input type="range" min="1" step="1">
+      <button class="next"><svg class="icon"><use href="#chevron"/></svg></button>
+      <output></output>
+    </div>
+  </template>
+</body>
+</html>
