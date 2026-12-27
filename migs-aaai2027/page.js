@@ -38,19 +38,20 @@
   highlightSection();
 
   const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const results = document.getElementById('results');
+  const resultPanel = tab => document.getElementById(tab.getAttribute('aria-controls'));
   function showResult(tab) {
     for (const item of tabs) {
       const selected = item === tab;
       item.setAttribute('aria-selected', String(selected));
       item.tabIndex = selected ? 0 : -1;
-      document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+      resultPanel(item).hidden = !selected;
     }
   }
   for (const tab of tabs) {
     tab.addEventListener('click', () => {
       showResult(tab);
-      // A viewer deep link must never point to a hidden panel.
-      if (location.hash === '#viewer') history.replaceState(null, '', '#results');
+      history.replaceState(null, '', tab.id === 'corruption-tab' ? '#image-corruption' : '#results');
     });
     tab.addEventListener('keydown', event => {
       const index = tabs.indexOf(tab);
@@ -65,13 +66,27 @@
       tabs[target].click();
     });
   }
-  document.querySelector('a[href="#viewer"]').addEventListener('click', () => showResult(tabs[0]));
-  window.addEventListener('hashchange', () => {
-    if (location.hash === '#viewer') {
-      showResult(tabs[0]);
-      document.getElementById('viewer').scrollIntoView();
+  // Reveal the correct experiment before following a link into a hidden panel.
+  const viewerLinks = new Map(tabs.map(tab => ['#' + resultPanel(tab).querySelector('.viewer').id, tab]));
+  for (const [hash, tab] of viewerLinks) {
+    for (const link of document.querySelectorAll('a[href="' + hash + '"]')) {
+      link.addEventListener('click', () => showResult(tab));
     }
-  });
+  }
+  function followResultLink() {
+    const hash = location.hash;
+    if (hash === '#image-corruption') {
+      showResult(tabs[1]);
+      results.scrollIntoView({ behavior: 'instant' });
+    } else if (viewerLinks.has(hash)) {
+      const tab = viewerLinks.get(hash);
+      const wasHidden = resultPanel(tab).hidden;
+      showResult(tab);
+      if (wasHidden) resultPanel(tab).querySelector('.viewer').scrollIntoView({ behavior: 'instant' });
+    }
+  }
+  window.addEventListener('hashchange', followResultLink);
+  followResultLink();
 
   for (const button of document.querySelectorAll('[data-open]')) {
     button.addEventListener('click', () => document.getElementById(button.dataset.open).showModal());

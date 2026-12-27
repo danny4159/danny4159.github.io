@@ -1,9 +1,4 @@
 (() => {
-  const viewer = document.getElementById('viewer');
-  const panel = viewer.querySelector('.planes');
-  const reset = viewer.querySelector('.reset');
-  const status = viewer.querySelector('[role=status]');
-  const retry = viewer.querySelector('.retry');
   const dialog = document.getElementById('slice-modal');
   const planeSelect = dialog.querySelector('#plane-choice');
   const scanSelect = dialog.querySelector('#scan-choice');
@@ -14,25 +9,25 @@
   // Axial slices run inferior to superior. Anterior is at the top of each slice.
   const width = 256, height = 256, depth = 80;
   const area = width * height;
-  const scans = [
+  const scanTypes = [
     { name: 'Fixed · T1', file: 'fixed' },
     { name: 'Moving · T2', file: 'moving' },
     { name: 'ConvexAdam', file: 'convexadam' },
     { name: 'MIGS (ours)', file: 'migs' },
     { name: 'Ground truth', file: 'ground-truth' }
   ];
-  const planes = [
-    { name: 'Axial', count: depth, start: 56, rows: height, cols: width,
+  const orientations = [
+    { name: 'Axial', count: depth, rows: height, cols: width,
       offset: slice => slice * area, rowStep: width, columnStep: 1 },
-    { name: 'Coronal', count: height, start: 131, rows: depth, cols: width,
+    { name: 'Coronal', count: height, rows: depth, cols: width,
       offset: slice => (depth - 1) * area + slice * width, rowStep: -area, columnStep: 1 },
-    { name: 'Sagittal', count: width, start: 128, rows: depth, cols: height,
+    { name: 'Sagittal', count: width, rows: depth, cols: height,
       offset: slice => (depth - 1) * area + slice, rowStep: -area, columnStep: width }
   ];
 
   async function loadVolume(scan) {
     if (scan.values) return;
-    const response = await fetch('ixi/' + scan.file + '.bin.gz');
+    const response = await fetch(scan.url);
     if (!response.ok) throw new Error('Could not load ' + scan.name);
     let values = new Uint8Array(await response.arrayBuffer());
     // Some static hosts decompress gzipped files before returning them.
@@ -42,9 +37,8 @@
     }
     if (values.length !== area * depth) throw new Error('Unexpected volume size for ' + scan.name);
     // Use the same window for all T2 inputs, predictions, and the reference.
-    const high = scan.file === 'fixed' ? 150 : 216;
     for (let i = 0; i < values.length; i++) {
-      values[i] = Math.min(255, Math.round(values[i] * 255 / high));
+      values[i] = Math.min(255, Math.round(values[i] * 255 / scan.high));
     }
     scan.values = values;
   }
@@ -102,36 +96,39 @@
     plane.slice = Math.max(1, Math.min(plane.count, value));
     syncControl(plane.control, plane);
     plane.canvases.forEach((canvas, index) => {
-      const scan = scans[index];
+      const scan = plane.scans[index];
       drawSlice(canvas, plane, scan);
       const title = scan.name + ', ' + plane.name + ' slice ' + plane.slice;
       canvas.parentElement.setAttribute('aria-label', 'Enlarge ' + title);
     });
-    if (dialog.open) drawDetail();
+    if (dialog.open && detailPlane === plane) drawDetail();
   }
 
+  // One shared dialog. A plane object identifies both the experiment and the view.
+  let detailPlanes, detailPlane;
   function drawDetail() {
-    const plane = planes[planeSelect.selectedIndex];
-    const scan = scans[scanSelect.selectedIndex];
+    const plane = detailPlanes[planeSelect.selectedIndex];
+    const scan = plane.scans[scanSelect.selectedIndex];
     const bar = dialog.querySelector('.detail-controls');
-    if (bar.dataset.plane !== plane.name) {
+    if (detailPlane !== plane) {
       bar.replaceChildren(createControl(plane, 'detail-range'));
-      bar.dataset.plane = plane.name;
+      detailPlane = plane;
     }
     syncControl(bar.firstElementChild, plane);
     drawSlice(detailCanvas, plane, scan);
     detailCanvas.setAttribute('aria-label', scan.name + ', ' + plane.name + ' slice ' + plane.slice);
   }
 
-  function createRow(plane, index) {
+  function createRow(planes, index, id) {
+    const plane = planes[index];
     const row = document.createElement('div');
     row.className = 'plane';
     plane.slice = plane.start;
-    plane.control = createControl(plane, 'range-' + index);
+    plane.control = createControl(plane, id);
     syncControl(plane.control, plane);
     const strip = document.createElement('div');
     strip.className = 'scans';
-    plane.canvases = scans.map((scan, scanIndex) => {
+    plane.canvases = plane.scans.map((scan, scanIndex) => {
       const tile = document.createElement('button');
       tile.className = 'scan';
       tile.setAttribute('aria-haspopup', 'dialog');
@@ -143,6 +140,7 @@
       canvas.height = plane.rows;
       tile.append(name, canvas);
       tile.addEventListener('click', () => {
+        detailPlanes = planes;
         planeSelect.selectedIndex = index;
         scanSelect.selectedIndex = scanIndex;
         drawDetail();
@@ -152,57 +150,74 @@
       return canvas;
     });
     row.append(plane.control, strip);
-    panel.append(row);
+    return row;
   }
 
-  // Reserve the final layout and preview the starting slices during the download.
-  const preview = new Image();
-  preview.onload = () => {
-    if (!panel.disabled) return;
-    let top = 0;
-    for (const plane of planes) {
-      plane.canvases.forEach((canvas, column) => {
-        const context = canvas.getContext('2d', { alpha: false });
-        context.drawImage(preview, column * width, top, plane.cols, plane.rows,
-          0, 0, plane.cols, plane.rows);
-      });
-      top += plane.rows;
-    }
-  };
+  function initViewer(viewer) {
+    const panel = viewer.querySelector('.planes');
+    const reset = viewer.querySelector('.reset');
+    const status = viewer.querySelector('[role=status]');
+    const retry = viewer.querySelector('.retry');
+    const base = viewer.dataset.source + '/';
+    const starts = viewer.dataset.start.split(',').map(Number);
+    const [t1High, t2High] = viewer.dataset.window.split(',').map(Number);
+    const scans = scanTypes.map(scan => ({
+      ...scan, url: base + scan.file + '.bin.gz',
+      high: scan.file === 'fixed' ? t1High : t2High
+    }));
+    const planes = orientations.map((view, i) => ({ ...view, scans, start: starts[i] }));
+    const resetSlices = () => planes.forEach(plane => setSlice(plane, plane.start));
+    planes.forEach((plane, i) => panel.append(createRow(planes, i, viewer.id + '-range-' + i)));
 
-  async function loadViewer() {
-    retry.hidden = true;
-    status.textContent = 'Loading slices…';
-    const results = await Promise.allSettled(scans.map(loadVolume));
-    if (results.some(result => result.status === 'rejected')) {
-      if (!window.DecompressionStream) {
-        status.textContent = 'Use a newer browser to explore the full volume.';
-      } else {
-        status.textContent = 'Could not load all five volumes.';
-        retry.hidden = false;
+    // Each experiment has a matching lightweight preview for slow connections.
+    const preview = new Image();
+    preview.onload = () => {
+      if (!panel.disabled) return;
+      let top = 0;
+      for (const plane of planes) {
+        plane.canvases.forEach((canvas, column) => {
+          const context = canvas.getContext('2d', { alpha: false });
+          context.drawImage(preview, column * width, top, plane.cols, plane.rows,
+            0, 0, plane.cols, plane.rows);
+        });
+        top += plane.rows;
       }
-      return;
+    };
+
+    async function loadViewer() {
+      retry.hidden = true;
+      status.textContent = 'Loading slices…';
+      const results = await Promise.allSettled(scans.map(loadVolume));
+      if (results.some(result => result.status === 'rejected')) {
+        if (!window.DecompressionStream) {
+          status.textContent = 'Use a newer browser to explore the full volume.';
+        } else {
+          status.textContent = 'Could not load all five volumes.';
+          retry.hidden = false;
+        }
+        return;
+      }
+      resetSlices();
+      panel.disabled = false;
+      reset.disabled = false;
+      status.textContent = '';
     }
-    planes.forEach(plane => setSlice(plane, plane.start));
-    panel.disabled = false;
-    reset.disabled = false;
-    status.textContent = '';
+
+    reset.addEventListener('click', resetSlices);
+    retry.addEventListener('click', loadViewer);
+    // Only download a volume set once its experiment is visible and near the viewport.
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      preview.src = base + 'preview.webp';
+      loadViewer();
+    }, { rootMargin: '800px 0px' });
+    observer.observe(viewer);
   }
 
   planeSelect.addEventListener('change', drawDetail);
   scanSelect.addEventListener('change', drawDetail);
-  reset.addEventListener('click', () => planes.forEach(plane => setSlice(plane, plane.start)));
-  retry.addEventListener('click', loadViewer);
-  scans.forEach(scan => scanSelect.add(new Option(scan.name)));
-  planes.forEach(plane => planeSelect.add(new Option(plane.name)));
-  planes.forEach(createRow);
-
-  // Keep the five volumes off the page's critical loading path.
-  const observer = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    observer.disconnect();
-    preview.src = 'ixi/preview.webp';
-    loadViewer();
-  }, { rootMargin: '800px 0px' });
-  observer.observe(viewer);
+  scanTypes.forEach(scan => scanSelect.add(new Option(scan.name)));
+  orientations.forEach(plane => planeSelect.add(new Option(plane.name)));
+  document.querySelectorAll('.viewer').forEach(initViewer);
 })();

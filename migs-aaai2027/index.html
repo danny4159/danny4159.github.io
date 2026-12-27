@@ -12,15 +12,17 @@
   <link rel="canonical" href="https://danny4159.github.io/migs-aaai2027/">
   <link rel="icon" type="image/svg+xml" href="mark.svg">
   <link rel="preload" href="fonts/inter-700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script src="page.js" defer></script>
-  <script src="viewer.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="page.js?v=2" defer></script>
+  <script src="viewer.js?v=2" defer></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h3l3-8 4 16 4-13 3 8 1-3h2"/></symbol>
     <symbol id="doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h6"/></symbol>
     <symbol id="quote" viewBox="0 0 24 24"><path d="M4 6h6v6q0 5-6 6l-1-2q4-1 4-4H4zM15 6h6v6q0 5-6 6l-1-2q4-1 4-4h-3z"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></symbol>
@@ -80,21 +82,21 @@
     </section>
 
     <section class="wrap section" id="motivation" aria-labelledby="motivation-title">
-      <p class="kicker">Motivation</p>
+      <h2 class="section-title" id="motivation-title">Motivation</h2>
       <div class="heading">
-        <h2 id="motivation-title">Challenges in multi-sequence MRI registration</h2>
+        <h3>Challenges in multi-sequence MRI registration</h3>
         <button class="icon-btn" data-figure="motivation-image" aria-label="Enlarge motivation figure" aria-haspopup="dialog"><svg class="icon"><use href="#expand"/></svg></button>
       </div>
       <div class="challenges">
         <figure>
-          <h3>Resolution mismatch</h3>
+          <h4>Resolution mismatch</h4>
           <a class="crop mismatch" data-figure="motivation-image" href="figures/motivation.webp" aria-haspopup="dialog" aria-label="Enlarge the complete motivation figure">
             <img id="motivation-image" src="figures/motivation.webp" width="2048" height="564" alt="Differences in slice thickness leave the lateral ventricle misaligned, and motion artifacts remain visible in the registered T2 scan.">
           </a>
           <figcaption>With 1 mm and 3 mm slice thicknesses, the ventricle boundaries can remain misaligned after deformable registration.</figcaption>
         </figure>
         <figure>
-          <h3>Image corruption</h3>
+          <h4>Image corruption</h4>
           <a class="crop motion" data-figure="motivation-image" href="figures/motivation.webp" aria-label="Enlarge the complete motivation figure" aria-haspopup="dialog">
             <img src="figures/motivation.webp" width="2048" height="564" alt="Motion artifacts in the moving T2 scan persist after ConvexAdam registration.">
           </a>
@@ -105,7 +107,7 @@
 
     <section class="contribution-band" id="contributions" aria-labelledby="contribution-title">
       <div class="wrap section">
-        <h2 class="kicker" id="contribution-title">Contributions</h2>
+        <h2 class="section-title" id="contribution-title">Contributions</h2>
         <div class="contribution-list">
           <article>
             <svg class="diagram" viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="3" width="22" height="22" rx="4"/><rect x="11" y="11" width="22" height="22" rx="4"/><path fill="currentColor" opacity=".15" d="M11 11h14v14H11z"/></svg>
@@ -127,9 +129,9 @@
     </section>
 
     <section class="wrap section" id="method" aria-labelledby="method-title">
-      <p class="kicker">Method</p>
+      <h2 class="section-title" id="method-title">Method</h2>
       <div class="heading">
-        <h2 id="method-title">Moving-image-guided synthesis</h2>
+        <h3>Moving-image-guided synthesis</h3>
         <button class="icon-btn" data-figure="architecture" aria-haspopup="dialog" aria-label="Enlarge architecture figure"><svg class="icon"><use href="#expand"/></svg></button>
       </div>
       <figure class="wide-figure">
@@ -139,7 +141,7 @@
         <figcaption><strong>Architecture.</strong> The fixed slice anchors the anatomy. Slice-Window Attention gathers contrast from three neighboring moving slices into a Contrast Guidance Map. MIG Conv uses this map to modulate features at each scale.</figcaption>
       </figure>
       <div class="heading training">
-        <h2>Self-supervised training</h2>
+        <h3>Self-supervised training</h3>
         <button class="icon-btn" data-figure="training" aria-haspopup="dialog" aria-label="Enlarge training objective figure"><svg class="icon"><use href="#expand"/></svg></button>
       </div>
       <figure class="wide-figure">
@@ -152,16 +154,16 @@
 
     <section id="results" aria-labelledby="results-title">
       <div class="wrap section">
-        <p class="kicker">IXI dataset</p>
-        <div class="heading results-heading">
-          <h2 id="results-title">Results</h2>
-          <div class="tablist" role="tablist" aria-label="IXI experiment">
-            <button role="tab" id="resolution-tab" aria-selected="true" aria-controls="resolution">Resolution mismatch</button>
-            <button role="tab" id="corruption-tab" aria-selected="false" aria-controls="corruption" tabindex="-1">Image corruption</button>
-          </div>
+        <h2 class="section-title" id="results-title">Results <span>IXI dataset</span></h2>
+        <div class="tablist" role="tablist" aria-label="IXI experiment">
+          <button role="tab" id="resolution-tab" aria-selected="true" aria-controls="resolution"><svg class="icon" aria-hidden="true"><use href="#layers"/></svg>Resolution mismatch</button>
+          <button role="tab" id="corruption-tab" aria-selected="false" aria-controls="corruption" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#wave"/></svg>Image corruption</button>
         </div>
         <div id="resolution" role="tabpanel" aria-labelledby="resolution-tab">
-          <p class="intro">We simulated misalignment and increased the moving T2 slice thickness from 1 to 3 mm. The ground truth is the original T2 scan rigidly aligned to the fixed T1.</p>
+          <div class="experiment-summary">
+            <p class="intro">We simulated misalignment and increased the moving T2 slice thickness from 1 to 3 mm. The ground truth is the original T2 scan rigidly aligned to the fixed T1.</p>
+            <a href="#viewer">Explore slices<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
           <figure class="result-figure">
             <a href="figures/ixi-comparison.webp" data-figure="comparison" aria-haspopup="dialog">
               <img id="comparison" loading="lazy" width="2048" height="1042" src="figures/ixi-comparison.webp" alt="IXI axial and sagittal comparison of T1, moving T2, linear registration, ConvexAdam, SynDiff, MIGS and reference T2.">
@@ -169,7 +171,7 @@
             </a>
             <figcaption><strong>Ventricle alignment.</strong> Green contours trace the fixed T1, and red contours trace each T2 image. The numbers show Dice scores for the highlighted axial slice. Sagittal views reveal continuity across slices.</figcaption>
           </figure>
-          <div id="viewer" aria-labelledby="viewer-title" role="region">
+          <div class="viewer" id="viewer" aria-labelledby="viewer-title" role="region" data-source="ixi" data-start="56,131,128" data-window="150,216">
             <div class="heading viewer-heading">
               <h3 id="viewer-title">Interactive slice viewer</h3>
               <button class="reset" disabled><svg class="icon"><use href="#reset"/></svg>Reset slices</button>
@@ -177,7 +179,7 @@
             <p class="intro">Move a slider to compare the same slice across all five images. Select an image to enlarge it.</p>
             <div class="viewer-panel">
               <div class="viewer-header">
-                <p>IXI554 <span>256 × 256 × 80</span></p>
+                <p>IXI554 · Resolution mismatch <span>256 × 256 × 80</span></p>
                 <div class="load-state"><span role="status">Loading slices…</span><button class="retry" hidden>Retry</button></div>
               </div>
               <noscript>
@@ -188,7 +190,10 @@
           </div>
         </div>
         <div id="corruption" role="tabpanel" aria-labelledby="corruption-tab" hidden>
-          <p class="intro">We tested MIGS on thicker slices, motion, Gibbs ringing, and ghosting. Only the moving T2 image was degraded at test time.</p>
+          <div class="experiment-summary">
+            <p class="intro">We compared MIGS and ConvexAdam on moving T2 scans degraded by thicker slices, motion, Gibbs ringing, or ghosting. The viewer below shows the motion experiment.</p>
+            <a href="#motion-viewer">Explore motion slices<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
           <figure class="result-figure">
             <a href="figures/ixi-corruption.webp" data-figure="artifacts" aria-haspopup="dialog">
               <img id="artifacts" loading="lazy" width="2400" height="1028" src="figures/ixi-corruption.webp" alt="Figure 4. The moving T2, ConvexAdam and MIGS under partial-volume effects, motion, Gibbs ringing and ghosting, with T1 and reference T2 at left.">
@@ -196,6 +201,24 @@
             </a>
             <figcaption><strong>Robustness to unseen corruptions.</strong> Each group compares the moving image, ConvexAdam, and MIGS (Proposed). The paired values show SSIM (higher is better) and LPIPS (lower is better) against the reference T2.</figcaption>
           </figure>
+          <div class="viewer" id="motion-viewer" aria-labelledby="motion-viewer-title" role="region" data-source="ixi/motion" data-start="47,110,128" data-window="120,184">
+            <div class="heading viewer-heading">
+              <h3 id="motion-viewer-title">Interactive slice viewer</h3>
+              <button class="reset" disabled><svg class="icon"><use href="#reset"/></svg>Reset slices</button>
+            </div>
+            <p class="intro"><strong>Simulated head motion.</strong> At test time, we used <a href="https://doi.org/10.13104/imri.2020.24.4.196" target="_blank" rel="noopener noreferrer">view2Dmotion (Lee et al., 2020)</a> to add motion artifacts only to the moving T2 scan. The simulator models how head translations or rotations during k-space acquisition can cause blurring and ghosting.</p>
+            <p class="intro">Move a slider to compare the same slice across all five images. Select an image to enlarge it.</p>
+            <div class="viewer-panel">
+              <div class="viewer-header">
+                <p>IXI039 · Motion artifacts <span>256 × 256 × 80</span></p>
+                <div class="load-state"><span role="status">Loading slices…</span><button class="retry" hidden>Retry</button></div>
+              </div>
+              <noscript>
+                <img src="ixi/motion/preview.webp" loading="lazy" width="1280" height="416" alt="Motion experiment comparing the five scans at axial slice 47, coronal slice 110 and sagittal slice 128.">
+              </noscript>
+              <fieldset class="planes" aria-label="Synchronized MRI slices with simulated motion" disabled></fieldset>
+            </div>
+          </div>
         </div>
         <p class="attribution">Adapted from the <a href="https://brain-development.org/ixi-dataset/">IXI Dataset</a> (EPSRC GR/S21533/02). IXI images and derived views are available under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
       </div>
