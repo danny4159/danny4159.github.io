@@ -158,11 +158,12 @@
     const reset = viewer.querySelector('.reset');
     const status = viewer.querySelector('[role=status]');
     const retry = viewer.querySelector('.retry');
-    const base = viewer.dataset.source + '/';
+    const revision = viewer.dataset.version ? '?v=' + viewer.dataset.version : '';
+    const asset = name => viewer.dataset.source + '/' + name + revision;
     const starts = viewer.dataset.start.split(',').map(Number);
     const [t1High, t2High] = viewer.dataset.window.split(',').map(Number);
     const scans = scanTypes.map(scan => ({
-      ...scan, url: base + scan.file + '.bin.gz',
+      ...scan, url: asset(scan.file + '.bin.gz'),
       high: scan.file === 'fixed' ? t1High : t2High
     }));
     const planes = orientations.map((view, i) => ({ ...view, scans, start: starts[i] }));
@@ -209,7 +210,7 @@
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
-      preview.src = base + 'preview.webp';
+      preview.src = asset('preview.webp');
       loadViewer();
     }, { rootMargin: '800px 0px' });
     observer.observe(viewer);

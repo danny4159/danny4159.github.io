@@ -14,7 +14,7 @@
   <link rel="preload" href="fonts/inter-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css?v=2">
   <script src="page.js?v=2" defer></script>
-  <script src="viewer.js?v=2" defer></script>
+  <script src="viewer.js?v=3" defer></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -201,7 +201,9 @@
             </a>
             <figcaption><strong>Robustness to unseen corruptions.</strong> Each group compares the moving image, ConvexAdam, and MIGS (Proposed). The paired values show SSIM (higher is better) and LPIPS (lower is better) against the reference T2.</figcaption>
           </figure>
-          <div class="viewer" id="motion-viewer" aria-labelledby="motion-viewer-title" role="region" data-source="ixi/motion" data-start="47,110,128" data-window="120,184">
+          <!-- IXI039 display only: exact 127.5 padding on the six outer faces of
+               the ConvexAdam volume is mapped to black before uint8 rounding. -->
+          <div class="viewer" id="motion-viewer" aria-labelledby="motion-viewer-title" role="region" data-source="ixi/motion" data-version="2" data-start="47,110,128" data-window="120,184">
             <div class="heading viewer-heading">
               <h3 id="motion-viewer-title">Interactive slice viewer</h3>
               <button class="reset" disabled><svg class="icon"><use href="#reset"/></svg>Reset slices</button>
@@ -214,7 +216,7 @@
                 <div class="load-state"><span role="status">Loading slices…</span><button class="retry" hidden>Retry</button></div>
               </div>
               <noscript>
-                <img src="ixi/motion/preview.webp" loading="lazy" width="1280" height="416" alt="Motion experiment comparing the five scans at axial slice 47, coronal slice 110 and sagittal slice 128.">
+                <img src="ixi/motion/preview.webp?v=2" loading="lazy" width="1280" height="416" alt="Motion experiment comparing the five scans at axial slice 47, coronal slice 110 and sagittal slice 128.">
               </noscript>
               <fieldset class="planes" aria-label="Synchronized MRI slices with simulated motion" disabled></fieldset>
             </div>
